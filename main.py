@@ -51,7 +51,7 @@ def info(link: Link, request: Request):
             y.extract_info(link.url, download=False)
     except Exception as e:
         print(e)
-        raise HTTPException(422, "Could not read that video")
+        raise HTTPException(422, f"Could not read that video: {str(e)[:300]}")
     base = str(request.base_url).replace("http://", "https://")
     return {"download_url": f"{base}file?url={quote(link.url, safe='')}"}
 
@@ -73,6 +73,6 @@ def file(url: str):
     except Exception as e:
         print(e)
         shutil.rmtree(folder, ignore_errors=True)
-        raise HTTPException(422, "Could not download that video")
+        raise HTTPException(422, f"Could not download that video: {str(e)[:300]}")
     return FileResponse(path, filename=f"saveclip-{path.name}",
                         background=BackgroundTask(shutil.rmtree, folder, ignore_errors=True))
